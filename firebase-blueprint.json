@@ -1,0 +1,480 @@
+{
+  "entities": {
+    "Review": {
+      "title": "Client Review",
+      "description": "A public review submitted by a neighbour without requiring sign-in.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "First name or display name of the reviewer.",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "street": {
+          "type": "string",
+          "description": "Covered street name.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "service": {
+          "type": "string",
+          "description": "Cleaning package booked.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "description": "Review feedback about the clean.",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "allowComments": {
+          "type": "boolean",
+          "description": "Whether the reviewer allows public visitors to leave comments on this review."
+        },
+        "ownerHash": {
+          "type": "string",
+          "description": "Optional non-PII SHA-256 hash identifying the client session so logged-in clients can edit or delete their own reviews.",
+          "minLength": 16,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the review was created."
+        }
+      },
+      "required": ["name", "street", "service", "rating", "comment", "createdAt"]
+    },
+    "ReviewComment": {
+      "title": "Review Comment",
+      "description": "A public comment posted on a client review when the reviewer enabled comments.",
+      "type": "object",
+      "properties": {
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the person commenting.",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "body": {
+          "type": "string",
+          "description": "The comment message.",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility status for rule-enforced comment queries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comment was created."
+        }
+      },
+      "required": ["authorName", "body", "status", "createdAt"]
+    },
+    "AvailabilitySchedule": {
+      "title": "Owner Availability Schedule",
+      "description": "Bailey's configurable working weekdays, hours, blocked/extra dates, and per-date custom hours/start times for driveway bookings.",
+      "type": "object",
+      "properties": {
+        "enabledWeekdays": {
+          "type": "array",
+          "description": "Day-of-week integers (0=Sun to 6=Sat) when Bailey takes bookings."
+        },
+        "startHour": {
+          "type": "integer",
+          "description": "Earliest booking start hour in 24h format (e.g., 9)."
+        },
+        "endHour": {
+          "type": "integer",
+          "description": "Latest finishing hour in 24h format (e.g., 18)."
+        },
+        "blockedDates": {
+          "type": "array",
+          "description": "List of YYYY-MM-DD dates marked unavailable."
+        },
+        "extraDates": {
+          "type": "array",
+          "description": "List of specific YYYY-MM-DD dates explicitly opened even if the weekday is normally off."
+        },
+        "dateOverrides": {
+          "type": "object",
+          "description": "Map of YYYY-MM-DD specific dates to custom availability rules (custom hours, exact allowed start times, or closed)."
+        },
+        "holidayNotice": {
+          "type": "string",
+          "description": "Short notice shown at the top of the booking calendar.",
+          "maxLength": 200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "enabledWeekdays",
+        "startHour",
+        "endHour",
+        "blockedDates",
+        "extraDates",
+        "holidayNotice",
+        "updatedAt"
+      ]
+    },
+    "BookedSlot": {
+      "title": "Public Booked Slot Lock",
+      "description": "Non-PII time slot occupancy document so the booking calendar prevents double bookings without exposing client details.",
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingId",
+        "date",
+        "startTime",
+        "durationMinutes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Client Car Clean Booking",
+      "description": "Customer booking record including contact details, address, car details, chosen slot, cancellation token, and status.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "houseNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "street": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "carMakeModel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "seatsConfirmed": {
+          "type": "boolean"
+        },
+        "service": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "priceGBP": {
+          "type": "number"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "agreedRules": {
+          "type": "boolean"
+        },
+        "agreedCash": {
+          "type": "boolean"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["bank_transfer", "monzo", "stripe_card"],
+          "description": "In-app payment method used for the booking (UK bank transfer, plus legacy monzo/stripe_card compatibility)."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["awaiting_payment", "pending_owner_confirm", "paid"],
+          "description": "Current payment state: awaiting_payment on creation, pending_owner_confirm after client submits UK bank transfer, or paid once confirmed by Bailey."
+        },
+        "paymentReference": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "description": "Short reference code (e.g. BC-XXXX) attached to the booking payment."
+        },
+        "paymentSubmittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the client submitted UK bank transfer notification."
+        },
+        "paymentConfirmedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when Bailey confirmed receipt of payment."
+        },
+        "clientBookedEmailSent": {
+          "type": "boolean",
+          "description": "Whether the initial booking + Monzo.me link email has been sent to the client."
+        },
+        "clientConfirmEmailSent": {
+          "type": "boolean",
+          "description": "Whether the official paid confirmation email has been sent to the client."
+        },
+        "paymentReminderSent": {
+          "type": "boolean",
+          "description": "Whether the automated unpaid payment reminder email has been sent to the client."
+        },
+        "preServiceReminderSent": {
+          "type": "boolean",
+          "description": "Whether the pre-appointment reminder email has been sent to the client."
+        },
+        "postServiceEmailSent": {
+          "type": "boolean",
+          "description": "Whether the post-service review request email has been sent to the client."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "cancelled"]
+        },
+        "cancelToken": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "houseNumber",
+        "street",
+        "carMakeModel",
+        "seatsConfirmed",
+        "service",
+        "durationMinutes",
+        "priceGBP",
+        "date",
+        "startTime",
+        "notes",
+        "agreedRules",
+        "agreedCash",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "Editable Website Content",
+      "description": "Bailey's live editable website copy, navigation labels, page headers, popups, stats, banner, gallery showcases, contact details, service packages, streets, house rules, FAQs, interior zones, Monzo online payment config, and footer/legal text.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "businessFullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "heroBadgeLocation": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "heroHeadlineStart": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "heroHeadlineHighlight": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "heroHeadlineEnd": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "heroIntro1": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "heroIntro2": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "promiseCards": { "type": "array" },
+        "streetsCardTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "streetsCardDescription": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "holidayCardTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "holidayCardPara1": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "holidayCardPara2": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "servicesSectionTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "servicesSectionSubtitle": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "gallerySectionTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "gallerySectionSubtitle": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "galleryCalloutTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "galleryCalloutSubtitle": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "bottomCtaTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "bottomCtaSubtitle": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "contact": { "type": "object" },
+        "streets": { "type": "array" },
+        "packages": { "type": "array" },
+        "comparisonRows": { "type": "array" },
+        "interiorZones": { "type": "array" },
+        "houseRules": { "type": "array" },
+        "faqs": { "type": "array" },
+        "footerDescription": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "footerTagline": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "legalNoticeNote": { "type": "string", "maxLength": 1000 },
+        "experienceStats": { "type": "object" },
+        "announcementBanner": { "type": "object" },
+        "galleryShowcases": { "type": "array" },
+        "legalTerms": { "type": "object" },
+        "navLabels": { "type": "object" },
+        "pageHeaders": { "type": "object" },
+        "popups": { "type": "object" },
+        "whyChooseMe": { "type": "object" },
+        "searchBar": { "type": "object" },
+        "bookingFlow": { "type": "object" },
+        "monzoPayment": {
+          "type": "object",
+          "description": "Editable UK bank transfer backup details (account name, sort code, account number, bank name), in-app checkout instructions, unconfirmed appointment warnings, status badges, client/owner confirmation email templates, and Client Log In customiser button label."
+        },
+        "emailSchedule": {
+          "type": "object",
+          "description": "Owner-editable client email automation toggles and send timing delays (booking email, payment reminder, confirmation email, pre-service reminder, post-service review email)."
+        },
+        "emailCustomization": {
+          "type": "object",
+          "description": "Owner-editable email branding (header brand, tagline, colors, logo/photo toggles, footer) and booking confirmation / rescheduling email text templates."
+        },
+        "quizConfig": { "type": "object" },
+        "seasonalCare": { "type": "object" },
+        "pageTitles": { "type": "object" },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "brandName",
+        "businessFullName",
+        "heroBadgeLocation",
+        "heroHeadlineStart",
+        "heroHeadlineHighlight",
+        "heroHeadlineEnd",
+        "heroIntro1",
+        "heroIntro2",
+        "promiseCards",
+        "streetsCardTitle",
+        "streetsCardDescription",
+        "holidayCardTitle",
+        "holidayCardPara1",
+        "holidayCardPara2",
+        "servicesSectionTitle",
+        "servicesSectionSubtitle",
+        "gallerySectionTitle",
+        "gallerySectionSubtitle",
+        "bottomCtaTitle",
+        "bottomCtaSubtitle",
+        "contact",
+        "streets",
+        "packages",
+        "comparisonRows",
+        "interiorZones",
+        "houseRules",
+        "faqs",
+        "footerDescription",
+        "footerTagline",
+        "updatedAt"
+      ]
+    },
+    "PushSubscription": {
+      "title": "Owner Web Push Subscription",
+      "description": "Browser Web Push subscription endpoint and public encryption keys for sending booking/cancellation alerts directly to Bailey's subscribed devices with zero external service sign-up.",
+      "type": "object",
+      "properties": {
+        "endpoint": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "p256dh": { "type": "string", "minLength": 10, "maxLength": 256 },
+        "auth": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "deviceLabel": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["active", "disabled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["endpoint", "p256dh", "auth", "deviceLabel", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Public client reviews displayed to all visitors on the Reviews page."
+    },
+    "/reviews/{reviewId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/ReviewComment" },
+      "description": "Public replies/comments on a review (only permitted when the parent review has allowComments enabled)."
+    },
+    "/availability/{scheduleId}": {
+      "schema": { "$ref": "#/entities/AvailabilitySchedule" },
+      "description": "Bailey's booking availability schedule including per-date custom times (uses document ID 'schedule')."
+    },
+    "/bookedSlots/{slotId}": {
+      "schema": { "$ref": "#/entities/BookedSlot" },
+      "description": "Non-PII slot occupancy records used to prevent double bookings."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Customer booking details, cancellation token, and status."
+    },
+    "/siteContent/{contentId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Live editable website content managed by Bailey in the Owner Portal (uses document ID 'config')."
+    },
+    "/pushSubscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/PushSubscription" },
+      "description": "Registered browser/phone Web Push notification endpoints for owner alerts."
+    }
+  }
+}

@@ -1,0 +1,430 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['name', 'street', 'service', 'rating', 'comment', 'createdAt'])
+        && data.keys().hasOnly(['name', 'street', 'service', 'rating', 'comment', 'allowComments', 'ownerHash', 'createdAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 50
+        && data.street is string && data.street.size() >= 2 && data.street.size() <= 60
+        && data['service'] is string && data['service'].size() >= 2 && data['service'].size() <= 80
+        && data.rating is number && data.rating >= 1 && data.rating <= 5 && data.rating % 1 == 0
+        && data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 500
+        && (!('allowComments' in data) || data.allowComments is bool)
+        && (!('ownerHash' in data) || (data.ownerHash is string && data.ownerHash.size() >= 16 && data.ownerHash.size() <= 64))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReviewComment(data) {
+      return data.keys().hasAll(['authorName', 'body', 'status', 'createdAt'])
+        && data.keys().hasOnly(['authorName', 'body', 'status', 'createdAt'])
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 50
+        && data.body is string && data.body.size() >= 2 && data.body.size() <= 300
+        && data.status is string && data.status == 'public'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAvailability(data) {
+      return data.keys().hasAll(['enabledWeekdays', 'startHour', 'endHour', 'blockedDates', 'extraDates', 'holidayNotice', 'updatedAt'])
+        && data.keys().hasOnly(['enabledWeekdays', 'startHour', 'endHour', 'blockedDates', 'extraDates', 'holidayNotice', 'updatedAt', 'dateOverrides', 'availabilityMode', 'bookingGapMinutes', 'minNoticeHours'])
+        && (!('availabilityMode' in data) || (data.availabilityMode is string && data.availabilityMode in ['specific_dates', 'weekly']))
+        && (!('bookingGapMinutes' in data) || (data.bookingGapMinutes is number && data.bookingGapMinutes >= 0 && data.bookingGapMinutes <= 120))
+        && (!('minNoticeHours' in data) || (data.minNoticeHours is number && data.minNoticeHours >= 0 && data.minNoticeHours <= 72))
+        && data.enabledWeekdays is list && data.enabledWeekdays.size() <= 7
+        && (data.enabledWeekdays.size() == 0 || (data.enabledWeekdays[0] is number && data.enabledWeekdays[0] >= 0 && data.enabledWeekdays[0] <= 6))
+        && data.startHour is number && data.startHour >= 7 && data.startHour <= 18 && data.startHour % 1 == 0
+        && data.endHour is number && data.endHour >= 10 && data.endHour <= 21 && data.endHour % 1 == 0
+        && data.endHour > data.startHour
+        && data.blockedDates is list && data.blockedDates.size() <= 120
+        && (data.blockedDates.size() == 0 || (data.blockedDates[0] is string && data.blockedDates[0].size() == 10))
+        && data.extraDates is list && data.extraDates.size() <= 60
+        && (data.extraDates.size() == 0 || (data.extraDates[0] is string && data.extraDates[0].size() == 10))
+        && (!('dateOverrides' in data) || (data.dateOverrides is map && data.dateOverrides.size() <= 60))
+        && data.holidayNotice is string && data.holidayNotice.size() <= 200
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteContentKeys(data) {
+      return data.keys().hasAll([
+          'brandName', 'businessFullName', 'contact', 'streets', 'packages', 'updatedAt'
+        ])
+        && !('isAdmin' in data)
+        && !('role' in data)
+        && !('admin' in data);
+    }
+
+    function isValidSiteContentText(data) {
+      return data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 80
+        && data.businessFullName is string && data.businessFullName.size() >= 2 && data.businessFullName.size() <= 100
+        && data.heroBadgeLocation is string && data.heroBadgeLocation.size() <= 80
+        && data.heroHeadlineStart is string && data.heroHeadlineStart.size() >= 1 && data.heroHeadlineStart.size() <= 100
+        && data.heroHeadlineHighlight is string && data.heroHeadlineHighlight.size() >= 1 && data.heroHeadlineHighlight.size() <= 100
+        && data.heroHeadlineEnd is string && data.heroHeadlineEnd.size() >= 1 && data.heroHeadlineEnd.size() <= 100
+        && data.heroIntro1 is string && data.heroIntro1.size() <= 500
+        && data.heroIntro2 is string && data.heroIntro2.size() <= 500
+        && data.streetsCardTitle is string && data.streetsCardTitle.size() <= 120
+        && data.streetsCardDescription is string && data.streetsCardDescription.size() <= 500
+        && data.holidayCardTitle is string && data.holidayCardTitle.size() <= 120
+        && data.holidayCardPara1 is string && data.holidayCardPara1.size() <= 500
+        && data.holidayCardPara2 is string && data.holidayCardPara2.size() <= 500
+        && data.servicesSectionTitle is string && data.servicesSectionTitle.size() <= 140
+        && data.servicesSectionSubtitle is string && data.servicesSectionSubtitle.size() <= 300
+        && data.gallerySectionTitle is string && data.gallerySectionTitle.size() <= 120
+        && data.gallerySectionSubtitle is string && data.gallerySectionSubtitle.size() <= 300
+        && data.bottomCtaTitle is string && data.bottomCtaTitle.size() <= 140
+        && data.bottomCtaSubtitle is string && data.bottomCtaSubtitle.size() <= 300
+        && data.footerDescription is string && data.footerDescription.size() <= 500
+        && data.footerTagline is string && data.footerTagline.size() <= 300
+        && (!('galleryCalloutTitle' in data) || (data.galleryCalloutTitle is string && data.galleryCalloutTitle.size() <= 140))
+        && (!('galleryCalloutSubtitle' in data) || (data.galleryCalloutSubtitle is string && data.galleryCalloutSubtitle.size() <= 300))
+        && (!('legalNoticeNote' in data) || (data.legalNoticeNote is string && data.legalNoticeNote.size() <= 1000));
+    }
+
+    function isValidSiteContentLists(data) {
+      return data.promiseCards is list && data.promiseCards.size() >= 1 && data.promiseCards.size() <= 6 && (data.promiseCards[0] is map)
+        && data.streets is list && data.streets.size() >= 1 && data.streets.size() <= 10 && (data.streets[0] is map)
+        && data.packages is list && data.packages.size() == 2 && (data.packages[0] is map)
+        && data.comparisonRows is list && data.comparisonRows.size() <= 25 && (data.comparisonRows.size() == 0 || (data.comparisonRows[0] is map))
+        && data.interiorZones is list && data.interiorZones.size() <= 20 && (data.interiorZones.size() == 0 || (data.interiorZones[0] is map))
+        && data.houseRules is list && data.houseRules.size() >= 1 && data.houseRules.size() <= 15 && (data.houseRules[0] is map)
+        && data.faqs is list && data.faqs.size() <= 25 && (data.faqs.size() == 0 || (data.faqs[0] is map))
+        && (!('galleryShowcases' in data) || (data.galleryShowcases is list && data.galleryShowcases.size() <= 10 && (data.galleryShowcases.size() == 0 || (data.galleryShowcases[0] is map))));
+    }
+
+    function isValidWhyChooseMe(wcm) {
+      return true;
+    }
+
+    function isValidSearchBar(sb) {
+      return sb is map
+        && sb.size() <= 16
+        && !('isAdmin' in sb)
+        && !('role' in sb)
+        && sb.popularChips is list && sb.popularChips.size() <= 12 && (sb.popularChips.size() == 0 || sb.popularChips[0] is string);
+    }
+
+    function isValidBookingFlow(bf) {
+      return bf is map
+        && bf.size() <= 24
+        && !('isAdmin' in bf)
+        && !('role' in bf)
+        && bf.prepChecklist is list && bf.prepChecklist.size() >= 1 && bf.prepChecklist.size() <= 12 && (bf.prepChecklist[0] is map);
+    }
+
+    function isValidQuizConfig(qc) {
+      return qc is map
+        && qc.size() <= 5
+        && !('isAdmin' in qc)
+        && !('role' in qc)
+        && qc.analyzingMessages is list && qc.analyzingMessages.size() >= 1 && qc.analyzingMessages.size() <= 8 && (qc.analyzingMessages[0] is string)
+        && qc.questions is list && qc.questions.size() >= 1 && qc.questions.size() <= 15 && (qc.questions[0] is map)
+        && (!('analyzeWaitMs' in qc) || (qc.analyzeWaitMs is number && qc.analyzeWaitMs >= 500 && qc.analyzeWaitMs <= 15000));
+    }
+
+    function isValidPageTitles(pt) {
+      return pt is map
+        && pt.size() <= 20
+        && !('isAdmin' in pt)
+        && !('role' in pt);
+    }
+
+    function isValidEmailSchedule(es) {
+      return es is map
+        && es.size() <= 14
+        && !('isAdmin' in es)
+        && !('role' in es)
+        && (!('clientBookedEnabled' in es) || es.clientBookedEnabled is bool)
+        && (!('clientBookedDelayMinutes' in es) || (es.clientBookedDelayMinutes is number && es.clientBookedDelayMinutes >= 0 && es.clientBookedDelayMinutes <= 10080))
+        && (!('paymentReminderEnabled' in es) || es.paymentReminderEnabled is bool)
+        && (!('paymentReminderDelayMinutes' in es) || (es.paymentReminderDelayMinutes is number && es.paymentReminderDelayMinutes >= 0 && es.paymentReminderDelayMinutes <= 10080))
+        && (!('clientConfirmEnabled' in es) || es.clientConfirmEnabled is bool)
+        && (!('clientConfirmDelayMinutes' in es) || (es.clientConfirmDelayMinutes is number && es.clientConfirmDelayMinutes >= 0 && es.clientConfirmDelayMinutes <= 10080))
+        && (!('preServiceReminderEnabled' in es) || es.preServiceReminderEnabled is bool)
+        && (!('preServiceReminderMinutesBefore' in es) || (es.preServiceReminderMinutesBefore is number && es.preServiceReminderMinutesBefore >= 0 && es.preServiceReminderMinutesBefore <= 10080))
+        && (!('postServiceEmailEnabled' in es) || es.postServiceEmailEnabled is bool)
+        && (!('postServiceDelayMinutes' in es) || (es.postServiceDelayMinutes is number && es.postServiceDelayMinutes >= 0 && es.postServiceDelayMinutes <= 10080));
+    }
+
+    function isValidEmailCustomization(ec) {
+      return ec is map
+        && ec.size() <= 24
+        && !('isAdmin' in ec)
+        && !('role' in ec)
+        && (!('showLogo' in ec) || ec.showLogo is bool)
+        && (!('showHeroBanner' in ec) || ec.showHeroBanner is bool)
+        && (!('showFeatureBanner' in ec) || ec.showFeatureBanner is bool)
+        && (!('showChecklistCard' in ec) || ec.showChecklistCard is bool)
+        && (!('accentColorHex' in ec) || (ec.accentColorHex is string && ec.accentColorHex.size() == 7))
+        && (!('headerBgHex' in ec) || (ec.headerBgHex is string && ec.headerBgHex.size() == 7));
+    }
+
+    function isValidSiteContentMaps(data) {
+      return data.contact is map && data.contact.size() <= 10
+        && (!('experienceStats' in data) || (data.experienceStats is map && data.experienceStats.size() <= 10))
+        && (!('announcementBanner' in data) || (data.announcementBanner is map && data.announcementBanner.size() <= 10))
+        && (!('legalTerms' in data) || (data.legalTerms is map && data.legalTerms.size() <= 20))
+        && (!('navLabels' in data) || (data.navLabels is map && data.navLabels.size() <= 40))
+        && (!('pageHeaders' in data) || (data.pageHeaders is map && data.pageHeaders.size() <= 120))
+        && (!('popups' in data) || (data.popups is map && data.popups.size() <= 60))
+        && (!('pageTitles' in data) || isValidPageTitles(data.pageTitles))
+        && (!('quizConfig' in data) || isValidQuizConfig(data.quizConfig))
+        && (!('seasonalCare' in data) || (data.seasonalCare is map && data.seasonalCare.size() <= 8))
+        && (!('bookingFlow' in data) || isValidBookingFlow(data.bookingFlow))
+        && (!('monzoPayment' in data) || (data.monzoPayment is map && data.monzoPayment.size() <= 36))
+        && (!('emailSchedule' in data) || isValidEmailSchedule(data.emailSchedule))
+        && (!('emailCustomization' in data) || isValidEmailCustomization(data.emailCustomization))
+        && (!('searchBar' in data) || isValidSearchBar(data.searchBar));
+    }
+
+    function isValidSiteContent(data) {
+      return isValidSiteContentKeys(data)
+        && isValidSiteContentText(data)
+        && isValidSiteContentLists(data)
+        && isValidSiteContentMaps(data);
+    }
+
+    function isValidBookedSlot(data) {
+      return data.keys().hasAll(['bookingId', 'date', 'startTime', 'durationMinutes', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['bookingId', 'date', 'startTime', 'durationMinutes', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.bookingId)
+        && data.date is string && data.date.size() == 10 && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.startTime is string && data.startTime.size() == 5 && data.startTime.matches('^[0-9]{2}:[0-9]{2}$')
+        && data.durationMinutes is number && data.durationMinutes >= 30 && data.durationMinutes <= 480 && data.durationMinutes % 1 == 0
+        && data.status is string && data.status in ['confirmed', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'phone', 'houseNumber', 'street', 'carMakeModel',
+          'seatsConfirmed', 'service', 'durationMinutes', 'priceGBP',
+          'date', 'startTime', 'notes', 'agreedRules', 'agreedCash',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'phone', 'houseNumber', 'street', 'carMakeModel',
+          'seatsConfirmed', 'service', 'durationMinutes', 'priceGBP',
+          'date', 'startTime', 'notes', 'agreedRules', 'agreedCash',
+          'paymentMethod', 'paymentStatus', 'paymentReference',
+          'stripePaymentIntentId', 'cardVerified',
+          'paymentSubmittedAt', 'paymentConfirmedAt',
+          'clientBookedEmailSent', 'clientConfirmEmailSent',
+          'paymentReminderSent', 'preServiceReminderSent', 'postServiceEmailSent',
+          'status', 'cancelToken', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 60
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 100
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 25
+        && data.houseNumber is string && data.houseNumber.size() >= 1 && data.houseNumber.size() <= 30
+        && data.street is string && data.street.size() >= 2 && data.street.size() <= 60
+        && data.carMakeModel is string && data.carMakeModel.size() >= 2 && data.carMakeModel.size() <= 80
+        && data.seatsConfirmed is bool && data.seatsConfirmed == true
+        && data['service'] is string && data['service'].size() >= 2 && data['service'].size() <= 80
+        && data.durationMinutes is number && data.durationMinutes >= 30 && data.durationMinutes <= 480 && data.durationMinutes % 1 == 0
+        && data.priceGBP is number && data.priceGBP >= 0 && data.priceGBP <= 500
+        && data.date is string && data.date.size() == 10 && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.startTime is string && data.startTime.size() == 5 && data.startTime.matches('^[0-9]{2}:[0-9]{2}$')
+        && data.notes is string && data.notes.size() <= 500
+        && data.agreedRules is bool && data.agreedRules == true
+        && data.agreedCash is bool && data.agreedCash == true
+        && (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod in ['stripe_card', 'bank_transfer', 'monzo']))
+        && (!('paymentStatus' in data) || (data.paymentStatus is string && data.paymentStatus in ['awaiting_payment', 'pending_owner_confirm', 'paid']))
+        && (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() >= 3 && data.paymentReference.size() <= 40))
+        && (!('stripePaymentIntentId' in data) || (data.stripePaymentIntentId is string && data.stripePaymentIntentId.size() <= 120))
+        && (!('cardVerified' in data) || data.cardVerified is bool)
+        && (!('paymentSubmittedAt' in data) || data.paymentSubmittedAt is timestamp)
+        && (!('paymentConfirmedAt' in data) || data.paymentConfirmedAt is timestamp)
+        && (!('clientBookedEmailSent' in data) || data.clientBookedEmailSent is bool)
+        && (!('clientConfirmEmailSent' in data) || data.clientConfirmEmailSent is bool)
+        && (!('paymentReminderSent' in data) || data.paymentReminderSent is bool)
+        && (!('preServiceReminderSent' in data) || data.preServiceReminderSent is bool)
+        && (!('postServiceEmailSent' in data) || data.postServiceEmailSent is bool)
+        && data.status is string && data.status in ['confirmed', 'cancelled']
+        && (!('cancelToken' in data) || (data.cancelToken is string && data.cancelToken.size() >= 16 && data.cancelToken.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPushSubscription(data) {
+      return data.keys().hasAll(['endpoint', 'p256dh', 'auth', 'deviceLabel', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['endpoint', 'p256dh', 'auth', 'deviceLabel', 'status', 'createdAt', 'updatedAt'])
+        && data.endpoint is string && data.endpoint.size() >= 10 && data.endpoint.size() <= 1500 && data.endpoint.matches('^https://.*')
+        && data.p256dh is string && data.p256dh.size() >= 10 && data.p256dh.size() <= 256
+        && data.auth is string && data.auth.size() >= 8 && data.auth.size() <= 128
+        && data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 100
+        && data.status is string && data.status in ['active', 'disabled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if resource.data.rating >= 1 && resource.data.rating <= 5;
+      allow create: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt is timestamp;
+      allow update: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'comment', 'service', 'allowComments']);
+      allow delete: if isValidId(reviewId);
+
+      match /comments/{commentId} {
+        allow get: if isValidId(reviewId) && isValidId(commentId);
+        allow list: if isValidId(reviewId)
+          && resource.data.status == 'public';
+        allow create: if isValidId(reviewId)
+          && isValidId(commentId)
+          && isValidReviewComment(incoming())
+          && incoming().createdAt is timestamp
+          && exists(/databases/$(database)/documents/reviews/$(reviewId))
+          && (
+            !('allowComments' in get(/databases/$(database)/documents/reviews/$(reviewId)).data)
+            || get(/databases/$(database)/documents/reviews/$(reviewId)).data.allowComments == true
+          );
+        allow update: if false;
+        allow delete: if isValidId(reviewId) && isValidId(commentId);
+      }
+    }
+
+    match /availability/{scheduleId} {
+      allow get: if isValidId(scheduleId);
+      allow list: if false;
+      allow create: if scheduleId == 'schedule'
+        && isValidAvailability(incoming())
+        && incoming().updatedAt is timestamp;
+      allow update: if scheduleId == 'schedule'
+        && isValidAvailability(incoming())
+        && incoming().updatedAt is timestamp;
+      allow delete: if false;
+    }
+
+    match /siteContent/{contentId} {
+      allow get: if isValidId(contentId);
+      allow list: if false;
+      allow create, update: if contentId == 'config';
+      allow delete: if false;
+    }
+
+    match /bookedSlots/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if resource.data.status in ['confirmed', 'cancelled'];
+      allow create: if isValidId(slotId)
+        && isValidBookedSlot(incoming())
+        && incoming().bookingId == slotId
+        && incoming().status == 'confirmed'
+        && incoming().createdAt is timestamp
+        && incoming().updatedAt is timestamp
+        && existsAfter(/databases/$(database)/documents/bookings/$(slotId));
+      allow update: if isValidId(slotId)
+        && isValidBookedSlot(incoming())
+        && incoming().bookingId == existing().bookingId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt is timestamp
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['date', 'startTime', 'durationMinutes', 'status', 'updatedAt'])
+            && existing().status == 'confirmed'
+            && incoming().status == 'confirmed'
+          )
+        );
+      allow delete: if isValidId(slotId) && existing().status == 'cancelled';
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId);
+      allow list: if resource.data.status in ['confirmed', 'cancelled'];
+      allow create: if isValidId(bookingId)
+        && isValidBooking(incoming())
+        && ('cancelToken' in incoming())
+        && incoming().status == 'confirmed'
+        && (!('paymentStatus' in incoming()) || incoming().paymentStatus == 'awaiting_payment')
+        && !('stripePaymentIntentId' in incoming())
+        && !('cardVerified' in incoming())
+        && !('paymentSubmittedAt' in incoming())
+        && !('paymentConfirmedAt' in incoming())
+        && incoming().createdAt is timestamp
+        && incoming().updatedAt is timestamp
+        && existsAfter(/databases/$(database)/documents/bookedSlots/$(bookingId));
+      allow update: if isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().createdAt == existing().createdAt
+        && (!('cancelToken' in existing()) || (('cancelToken' in incoming()) && incoming().cancelToken == existing().cancelToken))
+        && incoming().updatedAt is timestamp
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['carMakeModel', 'notes', 'updatedAt'])
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['date', 'startTime', 'updatedAt'])
+            && existing().status == 'confirmed'
+            && incoming().status == 'confirmed'
+          )
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['stripePaymentIntentId', 'paymentMethod', 'updatedAt'])
+            && existing().status == 'confirmed'
+            && incoming().paymentMethod == 'stripe_card'
+          )
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'paymentMethod', 'stripePaymentIntentId', 'cardVerified', 'paymentSubmittedAt', 'updatedAt'])
+            && existing().status == 'confirmed'
+            && incoming().paymentStatus == 'pending_owner_confirm'
+            && incoming().paymentMethod == 'stripe_card'
+          )
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'paymentMethod', 'paymentSubmittedAt', 'updatedAt'])
+            && existing().status == 'confirmed'
+            && incoming().paymentStatus == 'pending_owner_confirm'
+            && incoming().paymentMethod in ['stripe_card', 'bank_transfer', 'monzo']
+          )
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'paymentSubmittedAt', 'updatedAt'])
+            && existing().status == 'confirmed'
+            && incoming().paymentStatus == 'pending_owner_confirm'
+          )
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'paymentConfirmedAt', 'updatedAt'])
+            && incoming().paymentStatus in ['paid', 'pending_owner_confirm', 'awaiting_payment']
+          )
+          || incoming().diff(existing()).affectedKeys().hasOnly(['clientBookedEmailSent', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['clientConfirmEmailSent', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['paymentReminderSent', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['preServiceReminderSent', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['postServiceEmailSent', 'updatedAt'])
+        );
+      allow delete: if isValidId(bookingId) && existing().status == 'cancelled';
+    }
+
+    match /pushSubscriptions/{subId} {
+      allow get: if isValidId(subId);
+      allow list: if resource.data.status == 'active';
+      allow create: if isValidId(subId)
+        && isValidPushSubscription(incoming())
+        && incoming().status == 'active'
+        && incoming().createdAt is timestamp
+        && incoming().updatedAt is timestamp;
+      allow update: if isValidId(subId)
+        && isValidPushSubscription(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt is timestamp
+        && incoming().diff(existing()).affectedKeys().hasOnly(['endpoint', 'p256dh', 'auth', 'deviceLabel', 'status', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,878 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant warm (&:where(.warm, .warm *));
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Global Warmer Mode (cozy terracotta, warm cream & amber palette) */
+html.warm {
+  color-scheme: light;
+}
+
+html.warm,
+html.warm body {
+  background-color: #fcf8f2;
+  color: #382a1d;
+}
+
+html.warm header.bg-white\/90 {
+  background-color: rgba(255, 251, 245, 0.96);
+  border-bottom-color: #ebd6bc;
+}
+
+html.warm .bg-white:not([class*="warm:bg-"]) {
+  background-color: #fffdfa;
+}
+html.warm .bg-white\/95:not([class*="warm:bg-"]),
+html.warm .bg-white\/90:not([class*="warm:bg-"]),
+html.warm .bg-white\/85:not([class*="warm:bg-"]),
+html.warm .bg-white\/75:not([class*="warm:bg-"]) {
+  background-color: rgba(255, 253, 250, 0.96);
+}
+
+html.warm .bg-slate-50:not([class*="warm:bg-"]),
+html.warm [class*="bg-slate-50/"]:not([class*="warm:bg-"]) {
+  background-color: #f7efe6;
+}
+html.warm .bg-slate-100:not([class*="warm:bg-"]),
+html.warm [class*="bg-slate-100/"]:not([class*="warm:bg-"]) {
+  background-color: #f0e6dc;
+}
+
+html.warm .bg-sky-50:not([class*="warm:bg-"]),
+html.warm .bg-blue-50:not([class*="warm:bg-"]),
+html.warm .bg-indigo-50:not([class*="warm:bg-"]),
+html.warm .bg-cyan-50:not([class*="warm:bg-"]) {
+  background-color: rgba(254, 243, 232, 0.92);
+}
+
+html.warm .bg-emerald-50:not([class*="warm:bg-"]),
+html.warm .bg-emerald-100:not([class*="warm:bg-"]) {
+  background-color: rgba(236, 253, 245, 0.92);
+}
+
+html.warm .bg-amber-50:not([class*="warm:bg-"]),
+html.warm .bg-amber-100:not([class*="warm:bg-"]) {
+  background-color: rgba(254, 243, 199, 0.92);
+}
+
+html.warm .bg-rose-50:not([class*="warm:bg-"]),
+html.warm .bg-rose-100:not([class*="warm:bg-"]) {
+  background-color: rgba(255, 228, 230, 0.92);
+}
+
+html.warm .border-slate-100,
+html.warm .border-slate-200,
+html.warm .border-sky-200,
+html.warm .border-indigo-200 {
+  border-color: #ebd6bc !important;
+}
+
+/* Global Dark Mode surface, gradient, border, hover & high-contrast typography */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark,
+html.dark body {
+  background-color: #080d1a;
+  color: #f1f5f9;
+}
+
+html.dark header.bg-white\/90 {
+  background-color: rgba(11, 17, 32, 0.96);
+  border-bottom-color: #334155;
+}
+
+/* Primary white & light neutral surfaces -> high-opacity deep slate for effortless reading */
+html.dark .bg-white:not([class*="dark:bg-"]) {
+  background-color: #111827;
+}
+html.dark .bg-white\/95:not([class*="dark:bg-"]),
+html.dark .bg-white\/90:not([class*="dark:bg-"]),
+html.dark .bg-white\/85:not([class*="dark:bg-"]),
+html.dark .bg-white\/75:not([class*="dark:bg-"]) {
+  background-color: rgba(15, 23, 42, 0.96);
+}
+
+html.dark .bg-slate-50:not([class*="dark:bg-"]),
+html.dark [class*="bg-slate-50/"]:not([class*="dark:bg-"]) {
+  background-color: #1a2436;
+}
+html.dark .bg-slate-100:not([class*="dark:bg-"]),
+html.dark [class*="bg-slate-100/"]:not([class*="dark:bg-"]) {
+  background-color: #1e293b;
+}
+html.dark .bg-slate-200:not([class*="dark:bg-"]),
+html.dark [class*="bg-slate-200/"]:not([class*="dark:bg-"]) {
+  background-color: #273449;
+}
+
+/* Light pastel surfaces -> deep saturated dark card fills (high opacity to block background glare) */
+html.dark .bg-sky-50:not([class*="dark:bg-"]),
+html.dark [class*="bg-sky-50/"]:not([class*="dark:bg-"]),
+html.dark .bg-sky-100:not([class*="dark:bg-"]),
+html.dark [class*="bg-sky-100/"]:not([class*="dark:bg-"]),
+html.dark .bg-sky-200:not([class*="dark:bg-"]),
+html.dark .bg-cyan-100:not([class*="dark:bg-"]) {
+  background-color: rgba(12, 54, 88, 0.78);
+}
+
+html.dark .bg-blue-50:not([class*="dark:bg-"]),
+html.dark [class*="bg-blue-50/"]:not([class*="dark:bg-"]),
+html.dark .bg-blue-100:not([class*="dark:bg-"]),
+html.dark [class*="bg-blue-100/"]:not([class*="dark:bg-"]) {
+  background-color: rgba(23, 47, 102, 0.78);
+}
+
+html.dark .bg-indigo-50:not([class*="dark:bg-"]),
+html.dark [class*="bg-indigo-50/"]:not([class*="dark:bg-"]),
+html.dark .bg-indigo-100:not([class*="dark:bg-"]),
+html.dark .bg-violet-50:not([class*="dark:bg-"]),
+html.dark [class*="bg-violet-50/"]:not([class*="dark:bg-"]),
+html.dark .bg-violet-100:not([class*="dark:bg-"]) {
+  background-color: rgba(46, 37, 102, 0.78);
+}
+
+html.dark .bg-emerald-50:not([class*="dark:bg-"]),
+html.dark [class*="bg-emerald-50/"]:not([class*="dark:bg-"]),
+html.dark .bg-emerald-100:not([class*="dark:bg-"]),
+html.dark [class*="bg-emerald-100/"]:not([class*="dark:bg-"]),
+html.dark .bg-emerald-200:not([class*="dark:bg-"]) {
+  background-color: rgba(8, 66, 52, 0.78);
+}
+
+html.dark .bg-amber-50:not([class*="dark:bg-"]),
+html.dark [class*="bg-amber-50/"]:not([class*="dark:bg-"]),
+html.dark .bg-amber-100:not([class*="dark:bg-"]),
+html.dark [class*="bg-amber-100/"]:not([class*="dark:bg-"]),
+html.dark .bg-amber-200:not([class*="dark:bg-"]),
+html.dark .bg-yellow-50:not([class*="dark:bg-"]) {
+  background-color: rgba(82, 42, 12, 0.78);
+}
+
+html.dark .bg-rose-50:not([class*="dark:bg-"]),
+html.dark [class*="bg-rose-50/"]:not([class*="dark:bg-"]),
+html.dark .bg-rose-100:not([class*="dark:bg-"]),
+html.dark .bg-rose-200:not([class*="dark:bg-"]),
+html.dark .bg-red-50:not([class*="dark:bg-"]),
+html.dark .bg-pink-50:not([class*="dark:bg-"]) {
+  background-color: rgba(94, 21, 46, 0.78);
+}
+
+/* Dark mode hover states on light buttons/rows so hovering never flashes bright white */
+html.dark .hover\:bg-white:hover,
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-200:hover {
+  background-color: #293548;
+}
+html.dark .hover\:bg-sky-50:hover,
+html.dark .hover\:bg-sky-50\/70:hover,
+html.dark .hover\:bg-sky-100:hover {
+  background-color: rgba(14, 74, 118, 0.88);
+}
+html.dark .hover\:bg-indigo-100:hover,
+html.dark .hover\:from-violet-200:hover {
+  background-color: rgba(58, 46, 130, 0.88);
+}
+html.dark .hover\:bg-emerald-100:hover,
+html.dark .hover\:from-emerald-200:hover {
+  background-color: rgba(10, 86, 66, 0.88);
+}
+html.dark .hover\:bg-rose-100:hover {
+  background-color: rgba(120, 26, 58, 0.88);
+}
+html.dark .hover\:bg-amber-100:hover {
+  background-color: rgba(110, 56, 14, 0.88);
+}
+
+/* Light pastel gradient cards -> solid, cohesive dark card gradient stops (excluding vibrant buttons & bg-clip-text) */
+html.dark .from-white:not(.bg-clip-text) {
+  --tw-gradient-from: #111827;
+}
+html.dark .from-slate-50:not(.bg-clip-text),
+html.dark .from-sky-50:not(.bg-clip-text),
+html.dark [class*="from-sky-50/"]:not(.bg-clip-text),
+html.dark [class*="from-sky-100"]:not(.bg-clip-text),
+html.dark .from-indigo-50:not(.bg-clip-text),
+html.dark [class*="from-indigo-100"]:not(.bg-clip-text) {
+  --tw-gradient-from: #13213a;
+}
+html.dark [class*="from-violet-50/"]:not(.bg-clip-text),
+html.dark [class*="from-violet-100"]:not(.bg-clip-text),
+html.dark [class*="from-violet-200"]:not(.bg-clip-text) {
+  --tw-gradient-from: #221d46;
+}
+html.dark .from-emerald-50:not(.bg-clip-text),
+html.dark [class*="from-emerald-100"]:not(.bg-clip-text),
+html.dark [class*="from-emerald-200"]:not(.bg-clip-text) {
+  --tw-gradient-from: #0b2e26;
+}
+html.dark .from-amber-50:not(.bg-clip-text),
+html.dark [class*="from-amber-50/"]:not(.bg-clip-text),
+html.dark [class*="from-amber-100"]:not(.bg-clip-text),
+html.dark [class*="from-amber-200"]:not(.bg-clip-text) {
+  --tw-gradient-from: #2c1c0b;
+}
+html.dark .from-rose-50:not(.bg-clip-text) {
+  --tw-gradient-from: #351422;
+}
+
+html.dark .via-white:not(.bg-clip-text) {
+  --tw-gradient-via: #111827;
+}
+html.dark .via-sky-50:not(.bg-clip-text),
+html.dark [class*="via-sky-50/"]:not(.bg-clip-text),
+html.dark [class*="via-sky-100"]:not(.bg-clip-text),
+html.dark .via-blue-50:not(.bg-clip-text),
+html.dark .via-cyan-50:not(.bg-clip-text),
+html.dark [class*="via-cyan-50/"]:not(.bg-clip-text),
+html.dark [class*="via-cyan-100"]:not(.bg-clip-text),
+html.dark .via-indigo-50:not(.bg-clip-text) {
+  --tw-gradient-via: #0f1b2e;
+}
+html.dark [class*="via-violet-50/"]:not(.bg-clip-text),
+html.dark [class*="via-violet-100"]:not(.bg-clip-text),
+html.dark .via-fuchsia-50:not(.bg-clip-text),
+html.dark [class*="via-fuchsia-50/"]:not(.bg-clip-text) {
+  --tw-gradient-via: #1d193a;
+}
+html.dark .via-emerald-50:not(.bg-clip-text),
+html.dark [class*="via-emerald-50/"]:not(.bg-clip-text),
+html.dark .via-teal-50:not(.bg-clip-text) {
+  --tw-gradient-via: #09261f;
+}
+html.dark .via-amber-50:not(.bg-clip-text),
+html.dark [class*="via-amber-50/"]:not(.bg-clip-text),
+html.dark .via-yellow-50:not(.bg-clip-text) {
+  --tw-gradient-via: #23170a;
+}
+
+html.dark .to-white:not(.bg-clip-text) {
+  --tw-gradient-to: #111827;
+}
+html.dark .to-sky-50:not(.bg-clip-text),
+html.dark [class*="to-sky-50/"]:not(.bg-clip-text),
+html.dark .to-blue-50:not(.bg-clip-text),
+html.dark [class*="to-blue-100"]:not(.bg-clip-text),
+html.dark .to-cyan-50:not(.bg-clip-text),
+html.dark [class*="to-cyan-50/"]:not(.bg-clip-text),
+html.dark [class*="to-cyan-100"]:not(.bg-clip-text),
+html.dark .to-indigo-50:not(.bg-clip-text),
+html.dark [class*="to-indigo-50/"]:not(.bg-clip-text),
+html.dark [class*="to-indigo-100"]:not(.bg-clip-text) {
+  --tw-gradient-to: #0d172a;
+}
+html.dark .to-purple-50:not(.bg-clip-text),
+html.dark [class*="to-fuchsia-100"]:not(.bg-clip-text),
+html.dark [class*="to-fuchsia-200"]:not(.bg-clip-text),
+html.dark .to-pink-50:not(.bg-clip-text),
+html.dark [class*="to-pink-50/"]:not(.bg-clip-text),
+html.dark [class*="to-pink-100"]:not(.bg-clip-text),
+html.dark [class*="to-pink-200"]:not(.bg-clip-text) {
+  --tw-gradient-to: #271535;
+}
+html.dark .to-emerald-50:not(.bg-clip-text),
+html.dark [class*="to-emerald-50/"]:not(.bg-clip-text),
+html.dark .to-teal-50:not(.bg-clip-text),
+html.dark [class*="to-teal-50/"]:not(.bg-clip-text),
+html.dark [class*="to-teal-100"]:not(.bg-clip-text),
+html.dark [class*="to-teal-200"]:not(.bg-clip-text),
+html.dark [class*="to-green-100"]:not(.bg-clip-text) {
+  --tw-gradient-to: #08241e;
+}
+html.dark .to-amber-50:not(.bg-clip-text),
+html.dark [class*="to-amber-50/"]:not(.bg-clip-text),
+html.dark [class*="to-amber-100"]:not(.bg-clip-text),
+html.dark .to-yellow-50:not(.bg-clip-text),
+html.dark [class*="to-yellow-50/"]:not(.bg-clip-text),
+html.dark [class*="to-yellow-100"]:not(.bg-clip-text),
+html.dark .to-orange-50:not(.bg-clip-text),
+html.dark [class*="to-orange-50/"]:not(.bg-clip-text),
+html.dark [class*="to-orange-100"]:not(.bg-clip-text) {
+  --tw-gradient-to: #291809;
+}
+html.dark .to-red-50:not(.bg-clip-text) {
+  --tw-gradient-to: #33131d;
+}
+
+/* Brighten gradient headline text (bg-clip-text) so highlighted headings pop cleanly on dark cards */
+html.dark .bg-clip-text.text-transparent {
+  background-image: linear-gradient(to right, #93c5fd, #67e8f9, #6ee7b7);
+}
+html.dark .bg-clip-text.text-transparent[class*="from-amber-"],
+html.dark .bg-clip-text.text-transparent[class*="from-rose-"],
+html.dark .bg-clip-text.text-transparent[class*="from-pink-"] {
+  background-image: linear-gradient(to right, #fcd34d, #f9a8d4, #c4b5fd);
+}
+html.dark .bg-clip-text.text-transparent[class*="from-emerald-"] {
+  background-image: linear-gradient(to right, #6ee7b7, #67e8f9, #93c5fd);
+}
+html.dark .bg-clip-text.text-transparent[class*="from-violet-"] {
+  background-image: linear-gradient(to right, #c4b5fd, #f9a8d4, #7dd3fc);
+}
+
+/* Borders & list dividers in Dark Mode */
+html.dark .border-slate-100:not([class*="dark:border-"]),
+html.dark .border-slate-200:not([class*="dark:border-"]),
+html.dark [class*="border-slate-200/"]:not([class*="dark:border-"]),
+html.dark .border-slate-300:not([class*="dark:border-"]) {
+  border-color: #334155;
+}
+html.dark .divide-slate-100 > :not(:last-child),
+html.dark .divide-slate-200 > :not(:last-child) {
+  border-color: #334155;
+}
+html.dark .border-sky-100:not([class*="dark:border-"]),
+html.dark .border-sky-200:not([class*="dark:border-"]),
+html.dark [class*="border-sky-200/"]:not([class*="dark:border-"]),
+html.dark .border-sky-300:not([class*="dark:border-"]),
+html.dark .border-cyan-200:not([class*="dark:border-"]),
+html.dark .border-cyan-300:not([class*="dark:border-"]) {
+  border-color: rgba(56, 189, 248, 0.42);
+}
+html.dark .border-blue-200:not([class*="dark:border-"]),
+html.dark .border-blue-300:not([class*="dark:border-"]),
+html.dark .border-blue-400:not([class*="dark:border-"]) {
+  border-color: rgba(96, 165, 250, 0.48);
+}
+html.dark .border-indigo-100:not([class*="dark:border-"]),
+html.dark .border-indigo-200:not([class*="dark:border-"]),
+html.dark .border-indigo-300:not([class*="dark:border-"]),
+html.dark .border-violet-100:not([class*="dark:border-"]),
+html.dark .border-violet-200:not([class*="dark:border-"]),
+html.dark .border-violet-300:not([class*="dark:border-"]) {
+  border-color: rgba(167, 139, 250, 0.45);
+}
+html.dark .border-emerald-200:not([class*="dark:border-"]),
+html.dark .border-emerald-300:not([class*="dark:border-"]),
+html.dark .border-emerald-400:not([class*="dark:border-"]) {
+  border-color: rgba(52, 211, 153, 0.45);
+}
+html.dark .border-amber-100:not([class*="dark:border-"]),
+html.dark .border-amber-200:not([class*="dark:border-"]),
+html.dark .border-amber-300:not([class*="dark:border-"]),
+html.dark .border-amber-400:not([class*="dark:border-"]) {
+  border-color: rgba(251, 191, 36, 0.42);
+}
+html.dark .border-rose-200:not([class*="dark:border-"]),
+html.dark .border-rose-300:not([class*="dark:border-"]),
+html.dark .border-red-200:not([class*="dark:border-"]),
+html.dark .border-red-300:not([class*="dark:border-"]) {
+  border-color: rgba(251, 113, 133, 0.45);
+}
+
+/* High-contrast typography in Dark Mode */
+html.dark .text-slate-950:not(.bg-amber-300):not(.from-amber-300):not([class*="dark:text-"]),
+html.dark .text-slate-900:not(.bg-amber-300):not(.from-amber-300):not([class*="dark:text-"]),
+html.dark .text-slate-800:not(.bg-amber-300):not(.from-amber-300):not([class*="dark:text-"]) {
+  color: #f8fafc;
+}
+/* Protect dark ink on bright yellow/amber buttons */
+html.dark .bg-amber-300,
+html.dark .bg-amber-300 .text-slate-950,
+html.dark .bg-amber-300 .text-slate-900,
+html.dark .from-amber-300,
+html.dark .from-amber-300 .text-slate-950,
+html.dark .from-amber-300 .text-slate-900 {
+  color: #020617;
+}
+html.dark .text-slate-700:not([class*="dark:text-"]) {
+  color: #e2e8f0;
+}
+html.dark .text-slate-600:not([class*="dark:text-"]) {
+  color: #cbd5e1;
+}
+html.dark .text-slate-500:not([class*="dark:text-"]) {
+  color: #b4c2d4;
+}
+html.dark .text-slate-400:not([class*="dark:text-"]) {
+  color: #94a3b8;
+}
+
+/* Chromatic text colors brightened to crisp pastel shades on dark surfaces */
+html.dark .text-blue-600:not([class*="dark:text-"]),
+html.dark .text-blue-700:not([class*="dark:text-"]),
+html.dark .text-blue-800:not([class*="dark:text-"]),
+html.dark .text-blue-900:not([class*="dark:text-"]),
+html.dark .text-blue-950:not([class*="dark:text-"]) {
+  color: #93c5fd;
+}
+html.dark .text-sky-600:not([class*="dark:text-"]),
+html.dark .text-sky-800:not([class*="dark:text-"]),
+html.dark .text-sky-950:not([class*="dark:text-"]),
+html.dark .text-cyan-600:not([class*="dark:text-"]),
+html.dark .text-cyan-700:not([class*="dark:text-"]),
+html.dark .text-cyan-900:not([class*="dark:text-"]) {
+  color: #7dd3fc;
+}
+html.dark .text-indigo-600:not([class*="dark:text-"]),
+html.dark .text-indigo-700:not([class*="dark:text-"]),
+html.dark .text-indigo-800:not([class*="dark:text-"]),
+html.dark .text-indigo-900:not([class*="dark:text-"]),
+html.dark .text-indigo-950:not([class*="dark:text-"]),
+html.dark .text-violet-600:not([class*="dark:text-"]),
+html.dark .text-violet-700:not([class*="dark:text-"]),
+html.dark .text-violet-800:not([class*="dark:text-"]),
+html.dark .text-violet-900:not([class*="dark:text-"]),
+html.dark .text-violet-950:not([class*="dark:text-"]) {
+  color: #ddd6fe;
+}
+html.dark .text-emerald-600:not([class*="dark:text-"]),
+html.dark .text-emerald-700:not([class*="dark:text-"]),
+html.dark .text-emerald-800:not([class*="dark:text-"]),
+html.dark .text-emerald-900:not([class*="dark:text-"]),
+html.dark .text-emerald-950:not([class*="dark:text-"]),
+html.dark .text-teal-700:not([class*="dark:text-"]) {
+  color: #6ee7b7;
+}
+html.dark .text-rose-600:not([class*="dark:text-"]),
+html.dark .text-rose-700:not([class*="dark:text-"]),
+html.dark .text-rose-800:not([class*="dark:text-"]),
+html.dark .text-rose-900:not([class*="dark:text-"]),
+html.dark .text-rose-950:not([class*="dark:text-"]),
+html.dark .text-red-600:not([class*="dark:text-"]),
+html.dark .text-red-700:not([class*="dark:text-"]),
+html.dark .text-red-800:not([class*="dark:text-"]),
+html.dark .text-red-900:not([class*="dark:text-"]),
+html.dark .text-red-950:not([class*="dark:text-"]),
+html.dark .text-pink-600:not([class*="dark:text-"]),
+html.dark .text-pink-700:not([class*="dark:text-"]) {
+  color: #fda4af;
+}
+html.dark .text-amber-600:not([class*="dark:text-"]),
+html.dark .text-amber-700:not([class*="dark:text-"]),
+html.dark .text-amber-800:not([class*="dark:text-"]),
+html.dark .text-amber-900:not([class*="dark:text-"]),
+html.dark .text-amber-950:not([class*="dark:text-"]) {
+  color: #fde68a;
+}
+
+/* Native inputs / selects / textareas in Dark Mode */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea {
+  background-color: #0b1220;
+  color: #f8fafc;
+  border-color: #475569;
+}
+html.dark select option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* Preserve crisp white text on solid dark/vibrant gradient CTA buttons & badges */
+html.dark .text-white {
+  color: #ffffff;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-offset: 2px;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(34px, -36px, 0) scale(1.08);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-36px, 28px, 0) scale(0.94);
+  }
+}
+
+@keyframes floatFast {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(20px, -24px, 0) rotate(8deg);
+  }
+}
+
+@keyframes bubbleRise {
+  0% {
+    transform: translate3d(0, 18px, 0) scale(0.92) rotate(0deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(18px, -48px, 0) scale(1.08) rotate(10deg);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-8px, 18px, 0) scale(0.92) rotate(0deg);
+    opacity: 0.35;
+  }
+}
+
+@keyframes gentleBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(3deg);
+  }
+}
+
+@keyframes spinSlow {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.12);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes wigglePlayful {
+  0%, 100% {
+    transform: rotate(-4deg) scale(1);
+  }
+  50% {
+    transform: rotate(4deg) scale(1.06);
+  }
+}
+
+@keyframes gradientFlow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes bouncePop {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.05);
+  }
+}
+
+@keyframes pulseRing {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+  }
+  45%, 100% {
+    transform: translate3d(240%, 0, 0) skewX(-22deg);
+  }
+}
+
+@keyframes twinkleSoft {
+  0%, 100% {
+    transform: scale(0.86) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.18) rotate(14deg);
+    opacity: 0.95;
+  }
+}
+
+@keyframes orbitFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  25% {
+    transform: translate3d(10px, -12px, 0) rotate(3deg);
+  }
+  50% {
+    transform: translate3d(0, -18px, 0) rotate(-1deg);
+  }
+  75% {
+    transform: translate3d(-10px, -9px, 0) rotate(2deg);
+  }
+}
+
+@keyframes floatWide {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(26px, -22px, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-20px, -36px, 0) scale(0.96);
+  }
+}
+
+/* Performance: avoid 50+ backdrop-filter passes on opaque/semi-opaque cards (keep backdrop-blur-md for header & modals) */
+.backdrop-blur-sm,
+.backdrop-blur-xs {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.animate-float-slow {
+  animation: floatSlow 10s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-fast {
+  animation: floatFast 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-wide {
+  will-change: transform;
+}
+
+.animate-bubble-drift {
+  animation: bubbleRise 7.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-gentle-bob {
+  animation: gentleBob 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-orbit-float {
+  animation: orbitFloat 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-twinkle {
+  animation: twinkleSoft 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 14s linear infinite;
+  will-change: transform;
+}
+
+.animate-wiggle {
+  animation: wigglePlayful 3s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-gradient-flow {
+  background-size: 120% 120%;
+}
+
+.animate-bounce-pop {
+  animation: bouncePop 3.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-pulse-ring {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: shimmerSweep 4.2s ease-in-out infinite;
+}
+
+.reduced-motion,
+.reduced-motion * {
+  scroll-behavior: auto !important;
+}
+
+.reduced-motion .animate-float-slow,
+.reduced-motion .animate-float-reverse,
+.reduced-motion .animate-float-fast,
+.reduced-motion .animate-float-wide,
+.reduced-motion .animate-bubble-drift,
+.reduced-motion .animate-gentle-bob,
+.reduced-motion .animate-orbit-float,
+.reduced-motion .animate-twinkle,
+.reduced-motion .animate-spin-slow,
+.reduced-motion .animate-wiggle,
+.reduced-motion .animate-gradient-flow,
+.reduced-motion .animate-bounce-pop,
+.reduced-motion .animate-pulse-ring {
+  animation: none !important;
+  transform: none !important;
+}
+
+.reduced-motion .btn-shimmer::after {
+  animation: none !important;
+  display: none !important;
+}
+
+@keyframes introBrandReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.95);
+    letter-spacing: 0.04em;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    letter-spacing: -0.02em;
+    filter: blur(0);
+  }
+}
+
+@keyframes introLineExpand {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes introSubReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes introShimmerSweep {
+  0% {
+    background-position: 120% 50%;
+  }
+  100% {
+    background-position: -20% 50%;
+  }
+}
+
+.intro-brand-anim {
+  animation: introBrandReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.intro-line-anim {
+  transform-origin: center;
+  animation: introLineExpand 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.intro-sub-anim {
+  animation: introSubReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both;
+}
+
+.intro-sheen-text {
+  background: linear-gradient(
+    110deg,
+    #0f172a 0%,
+    #0f172a 38%,
+    #2563eb 50%,
+    #0f172a 62%,
+    #0f172a 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    introBrandReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both,
+    introShimmerSweep 1.6s ease-in-out 0.65s 1 both;
+}
+
+@keyframes introZoomReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+.intro-zoom-anim {
+  color: #0f172a;
+  animation: introZoomReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .intro-brand-anim,
+  .intro-line-anim,
+  .intro-sub-anim,
+  .intro-sheen-text,
+  .intro-zoom-anim {
+    animation: none !important;
+    filter: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+
+
+

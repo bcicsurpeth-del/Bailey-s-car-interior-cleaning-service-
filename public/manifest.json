@@ -1,0 +1,18 @@
+{
+  "name": "Bailey's car interior cleaning service ®",
+  "short_name": "Bailey's Clean",
+  "description": "Book car interior cleaning in Urpeth Grange and get instant booking & cancellation alerts.",
+  "start_url": "/#owner-login",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/images/logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

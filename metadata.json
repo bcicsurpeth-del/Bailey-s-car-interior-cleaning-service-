@@ -1,0 +1,6 @@
+{
+  "name": "Bailey's car interior cleaning service ®",
+  "description": "Friendly 120-minute (£10) and 180-minute (£15) car interior cleaning by Bailey for Leyburn Close, Abbotside Close, and Walden Close in Urpeth residential estate, UK.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
